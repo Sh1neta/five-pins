@@ -6,9 +6,9 @@ Feel which pin binds, stop at the click, and do not push too far.
 
 Plain HTML, CSS and JavaScript. No dependencies, no build step. It runs on GitHub Pages as is.
 
-![The tutorial lock: pin 2 has just reached the shear line](docs/screenshot-tutorial.png)
+![The tutorial lock under light tension: pin 2 has just reached the shear line](docs/screenshot-tutorial.png)
 
-![Lock 5: a spool pin in a false set, pushing back against firm tension](docs/screenshot-spool.png)
+![Lock 5: a spool pin pushing back against firm tension; the other drivers cross the shear line](docs/screenshot-spool.png)
 
 Both pictures are real screenshots taken from the game in a headless browser.
 
@@ -20,9 +20,10 @@ Both pictures are real screenshots taken from the game in a headless browser.
   stiff. The others feel springy. Set the stiff one, then the next one binds.
 - **Overset**: push a pin past the shear line and the key pin gets stuck there. Only letting off
   tension resets it.
-- **Tension matters**: with light tension a driver slips back instead of setting.
+- **Tension matters**: light tension is how real pickers work, and pins set under it. Too much
+  tension is what causes trouble: a spool pin cannot get past while you press firm.
 - **Spool pins** (new from lock 5): a driver with a thin waist gives a false set and pushes the
-  plug back. Ease to light tension, push past, then go firm again.
+  plug back. Ease to light tension, push past to the click, then let go.
 - **Master wafers** (new from lock 9): a thin extra disc gives a pin two gaps, so two different
   keys can open the same lock.
 
@@ -82,7 +83,7 @@ tests/                  node --test
 npm test        (same as: node --test)
 ```
 
-The tests check every rule (binding, friction, overset, light tension slip, spool
+The tests check every rule (binding, friction, overset, setting under light tension, spool
 counter-rotation, master wafers). `tests/solvable.test.js` is the proof that every lock can be
 opened: it searches every state the real rules can reach, using only the moves a player has,
 until it finds one where the lock is open, then replays that path on a fresh lock. It also checks
@@ -96,8 +97,8 @@ Real output on the current code:
 ...
 ✔ lock 12 "Five Pin Vault" can be opened
 ✔ locks get harder: the last locks need more moves than the first ones
-ℹ tests 26
-ℹ pass 26
+ℹ tests 28
+ℹ pass 28
 ℹ fail 0
 ```
 

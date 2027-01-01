@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Five Pins - a lock picking lesson</title>
+  <meta name="description" content="Open pin tumbler locks in a clear cutaway and learn how they really work.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Five Pins</h1>
+    <div class="top-buttons">
+      <button id="menu-btn" type="button">Locks</button>
+      <button id="mute-btn" type="button" aria-pressed="false">Sound on</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="lock-head">
+      <h2 id="lock-name">Lock</h2>
+      <p id="intro"></p>
+      <ol id="steps" hidden></ol>
+    </section>
+
+    <canvas id="view" width="760" height="440" tabindex="0"
+      aria-label="Cutaway of the lock. Click or tap a pin to pick it, hold to push it up."></canvas>
+
+    <p id="status" role="status" aria-live="polite">Put tension on the plug to begin.</p>
+    <p id="pins-text" class="sr-only" aria-live="off"></p>
+
+    <div class="controls">
+      <fieldset class="tension">
+        <legend>Tension wrench</legend>
+        <button type="button" data-t="0" aria-pressed="true">Off <kbd>Z</kbd></button>
+        <button type="button" data-t="1" aria-pressed="false">Light <kbd>X</kbd></button>
+        <button type="button" data-t="2" aria-pressed="false">Firm <kbd>C</kbd></button>
+      </fieldset>
+      <fieldset class="pick">
+        <legend>Pick</legend>
+        <button type="button" id="prev-btn" aria-label="Previous pin">&larr;</button>
+        <button type="button" id="push-btn">Push <kbd>&uarr;</kbd></button>
+        <button type="button" id="letgo-btn">Let go <kbd>&darr;</kbd></button>
+        <button type="button" id="next-btn" aria-label="Next pin">&rarr;</button>
+      </fieldset>
+    </div>
+    <p class="help">Keys: <kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>1</kbd>-<kbd>5</kbd> pick a pin,
+      hold <kbd>&uarr;</kbd> to push, <kbd>&darr;</kbd> to let go, <kbd>Space</kbd> firm or off,
+      <kbd>R</kbd> restart, <kbd>M</kbd> sound.</p>
+    <p class="count">Pushes: <span id="pushes">0</span> <span id="best"></span></p>
+  </main>
+
+  <dialog id="menu">
+    <h2>Locks</h2>
+    <div id="lock-list"></div>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <dialog id="win">
+    <h2>Open!</h2>
+    <p id="win-text"></p>
+    <div class="win-buttons">
+      <button type="button" id="again-btn">Again</button>
+      <button type="button" id="nextlock-btn">Next lock</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "five-pins",
+  "version": "1.0.0",
+  "description": "A browser game about picking pin tumbler locks in a clear cutaway.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes serve -l 8080 ."
+  }
+}

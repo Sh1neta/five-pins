@@ -6,6 +6,15 @@
 // between two pin parts sits exactly on the shear line.
 
 export const H = 10; // highest lift the chamber allows
+export const CHAMBER = 13; // chamber height above the shear line, in lift steps
+
+// Where the driver sits, in steps below the shear line (negative = above it), when the
+// stack under it has risen by `rise` steps. It always reaches 2 steps past the lowest gap,
+// so at rest it crosses the shear line and blocks the plug, as in a real lock.
+export function driverSpan(p, rise) {
+  const bottom = p.gaps[0] - rise;
+  return { bottom, top: bottom - Math.max(3, p.gaps[0] + 2) };
+}
 
 export const TENSION = { OFF: 0, LIGHT: 1, FIRM: 2 };
 
@@ -37,7 +46,8 @@ export function bindingPin(s) {
 }
 
 // Spool driver: its narrow waist crosses the shear line at lift top-2 (a false set),
-// and its lower flange at top-1 pushes the plug back unless tension is light.
+// and its lower flange at top-1 pushes the plug back. Under firm tension that blocks the
+// pick; easing to light tension lets the plug rotate back so the spool can pass.
 export function inSpoolZone(p) {
   return p.spool && p.lift >= top(p) - 2 && p.lift < top(p);
 }
@@ -71,7 +81,6 @@ export function letGo(s) {
     const was = p.lift; p.lift = 0; return was ? 'fall' : 'none';
   }
   if (!p.gaps.includes(p.lift)) return 'hold'; // friction keeps the binding pin up
-  if (s.tension === TENSION.LIGHT) { p.lift = 0; return 'slip'; }
   p.set = true; p.setAt = p.lift; p.lift = 0;
   if (s.pins.every((q) => q.set)) { s.open = true; return 'open'; }
   return 'set';

@@ -1,4 +1,4 @@
-import { createLock, push, letGo, selectPin, setTension, bindingPin, inSpoolZone, H, TENSION } from './lock.js';
+import { createLock, push, letGo, selectPin, setTension, bindingPin, inSpoolZone, driverSpan, CHAMBER, H, TENSION } from './lock.js';
 import { LEVELS } from './levels.js';
 import { play, setMuted } from './audio.js';
 
@@ -23,7 +23,6 @@ const MSG = {
   overset: 'Overset! A key pin is stuck above the shear line. Turn tension off and start again.',
   jammed: 'Jammed by an overset pin. Turn tension off to reset.',
   set: 'Pin set: its driver rests on the plug. The next pin binds now.',
-  slip: 'Too light: the driver slipped back down. Pins only set under firm tension.',
   hold: 'Friction holds the binding pin where you left it.',
   fall: 'The spring pushes the pin back down.',
   drop: 'Tension off: every pin falls back down.',
@@ -33,7 +32,7 @@ const MSG = {
 
 // Tutorial: each step is done when its test passes.
 const STEPS = [
-  ['Press Firm (or C). The wrench now tries to turn the plug.', (s) => s.tension === TENSION.FIRM],
+  ['Press Light (X) or Firm (C). The wrench now tries to turn the plug.', (s) => s.tension !== TENSION.OFF],
   ['Push pin 1 (tap it or press Up). It is springy: not binding.', (s, e, seen) => seen.springy || s.pins[1].lift > 0 || s.pins[1].set],
   ['Pick pin 2 (tap it or press Right) and push. It feels stiff: it binds.', (s) => s.pins[1].lift > 0 || s.pins[1].set],
   ['Push pin 2 step by step until the gold and silver split meets the green shear line. Click!', (s, e, seen) => seen.click || s.pins[1].set],
@@ -63,10 +62,10 @@ function act(ev) {
   play(ev);
   if (ev === 'tension') $('status').textContent = s.tension === TENSION.FIRM
     ? 'Firm tension: the plug turns a hair and the first pin binds.'
-    : 'Light tension: binding pins move more easily, but nothing sets.';
+    : 'Light tension: how real pickers work. Pins set, and spool pins can get past.';
   else if (MSG[ev]) $('status').textContent = MSG[ev];
   seen[ev] = true;
-  const PIN_WORDS = ['springy', 'stiff', 'click', 'falseset', 'counter', 'overset', 'set', 'slip'];
+  const PIN_WORDS = ['springy', 'stiff', 'click', 'falseset', 'counter', 'overset', 'set'];
   floater = { text: PIN_WORDS.includes(ev) ? ev.replace('falseset', 'false set') : '', pin: s.pick, t: performance.now() };
   update(ev);
   if (ev === 'open') win();
@@ -111,9 +110,9 @@ function update() {
 }
 
 // ---- drawing ----
-const W = 760, HT = 440, STEP = 14, SHEAR = 215, KEYWAY = SHEAR + 150, DRV = 4 * STEP, PW = 30;
+const W = 760, HT = 440, STEP = 14, SHEAR = 215, KEYWAY = SHEAR + 150, PW = 30;
 const colX = (i) => W / 2 + (i - (s.pins.length - 1) / 2) * 105 - 40;
-const CH_TOP = 24;
+const CH_TOP = SHEAR - CHAMBER * STEP;
 
 function fit() {
   const r = devicePixelRatio || 1;
@@ -137,13 +136,13 @@ function spring(x, y0, y1) {
   g.stroke();
 }
 
-function driver(x, yBottom, isSpool) {
+function driver(x, yBottom, len, isSpool) {
   g.fillStyle = '#c9d1db';
-  if (!isSpool) { g.fillRect(x - PW / 2, yBottom - DRV, PW, DRV); return; }
+  if (!isSpool) { g.fillRect(x - PW / 2, yBottom - len, PW, len); return; }
   const f1 = STEP * 1.5, waist = STEP * 1.8;
   g.fillRect(x - PW / 2, yBottom - f1, PW, f1);
   g.fillRect(x - PW / 4, yBottom - f1 - waist, PW / 2, waist);
-  g.fillRect(x - PW / 2, yBottom - DRV, PW, DRV - f1 - waist);
+  g.fillRect(x - PW / 2, yBottom - len, PW, len - f1 - waist);
 }
 
 function draw(now) {
@@ -178,9 +177,10 @@ function draw(now) {
     const keyTop = SHEAR + hi * STEP - sh.key;
     const wafer = hi - lo;
     const waferWithDriver = p.set && p.setAt === hi;
-    const drvBottom = SHEAR + lo * STEP - sh.drv;
-    spring(x, CH_TOP + 2, drvBottom - DRV);
-    driver(x, drvBottom, p.spool);
+    const span = driverSpan(p, sh.drv / STEP);
+    const drvBottom = SHEAR + span.bottom * STEP, drvTop = SHEAR + span.top * STEP;
+    spring(x, CH_TOP + 2, drvTop);
+    driver(x, drvBottom, drvBottom - drvTop, p.spool);
     // key pin: pointed tip at the bottom
     g.fillStyle = '#d9a441';
     const keyBottom = KEYWAY + 6 - sh.key;

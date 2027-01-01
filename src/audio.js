@@ -45,7 +45,6 @@ const SOUNDS = {
   overset: () => { tone(95, 0.2, { type: 'square', to: 60, gain: 0.12 }); noise(0.1, { freq: 400, gain: 0.3 }); },
   jammed: () => tone(80, 0.08, { type: 'square', gain: 0.06 }),
   set: () => tone(520, 0.08, { type: 'triangle', to: 480, gain: 0.18 }),
-  slip: () => tone(600, 0.2, { to: 180, gain: 0.1 }),
   fall: () => noise(0.03, { freq: 1200, gain: 0.08 }),
   drop: () => { for (let i = 0; i < 4; i++) noise(0.03, { freq: 1800 - i * 200, gain: 0.2, at: i * 0.05 }); },
   tension: () => noise(0.04, { freq: 900, q: 1, gain: 0.12 }),

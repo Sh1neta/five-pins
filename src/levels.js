@@ -12,7 +12,7 @@ export const LEVELS = [
   { name: 'Locker 12', hint: false, order: [3, 1, 2, 0], pins: [pin(5), pin(3), pin(6), pin(4)],
     intro: 'No glow from now on. Push each pin once: stiff means binding, springy means not yet.' },
   { name: 'Old Cabinet', hint: true, order: [1, 0, 2], pins: [pin(4), pin(6, true), pin(3)],
-    intro: 'New: a spool pin. Its driver has a thin waist. When the waist reaches the shear line the plug turns a little more: a false set. Push on and it pushes back. Ease to light tension, push past, then go firm again before you let go.' },
+    intro: 'New: a spool pin. Its driver has a thin waist. When the waist reaches the shear line the plug turns a little more: a false set. Push on and it pushes back. Ease to light tension, push past to the click, then let go.' },
   { name: 'Tool Chest', hint: true, order: [2, 0, 3, 1], pins: [pin(5), pin(3), pin(7, true), pin(4)] },
   { name: 'Shop Door', hint: false, order: [0, 3, 1, 2], pins: [pin(6, true), pin(4), pin(7, true), pin(3)] },
   { name: 'Bank Drawer', hint: false, order: [4, 1, 3, 0, 2], pins: [pin(3), pin(6), pin(4), pin(7, true), pin(5)] },

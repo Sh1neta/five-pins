@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createLock, push, letGo, selectPin, setTension, bindingPin, H, TENSION } from '../src/lock.js';
+import { createLock, push, letGo, selectPin, setTension, bindingPin, driverSpan, CHAMBER, H, TENSION } from '../src/lock.js';
 import { LEVELS } from '../src/levels.js';
 
 const lock = (pins, order) => createLock({ pins, order });
@@ -64,12 +64,34 @@ test('a set pin can be overset by pushing its key pin through', () => {
   assert.equal(push(s), 'overset');
 });
 
-test('light tension lets the driver slip back instead of setting', () => {
-  const s = lock([{ gaps: [2] }], [0]);
+test('light tension sets pins just like firm tension (real picking uses light tension)', () => {
+  const s = lock([{ gaps: [2] }, { gaps: [3] }], [0, 1]);
   setTension(s, TENSION.LIGHT);
-  pushN(s, 2);
-  assert.equal(letGo(s), 'slip');
-  assert.equal(s.pins[0].set, false);
+  assert.equal(pushN(s, 2), 'click');
+  assert.equal(letGo(s), 'set');
+  assert.equal(s.pins[0].set, true);
+  selectPin(s, 1);
+  pushN(s, 3);
+  assert.equal(letGo(s), 'open');
+});
+
+test('tutorial repro: light tension, pin 2 to its click, let go sets it', () => {
+  const s = createLock(LEVELS[0]);
+  setTension(s, TENSION.LIGHT); selectPin(s, 1);
+  assert.equal(pushN(s, 6), 'click');
+  assert.equal(letGo(s), 'set');
+});
+
+test('cutaway: at rest every driver crosses the shear line in every level', () => {
+  for (const lv of LEVELS) lv.pins.forEach((q, i) => {
+    const p = createLock(lv).pins[i];
+    const { top, bottom } = driverSpan(p, 0);
+    assert.ok(top < 0 && bottom > 0, `${lv.name} pin ${i + 1}: driver ${top}..${bottom}`);
+    // fully lifted it still fits below the chamber top
+    assert.ok(driverSpan(p, H).top >= -CHAMBER, `${lv.name} pin ${i + 1} hits the ceiling`);
+    // at its gap the driver bottom sits on the shear line
+    assert.equal(driverSpan(p, p.gaps[0]).bottom, 0);
+  });
 });
 
 test('spool: false set, counter-rotation under firm, passes under light', () => {
@@ -80,7 +102,6 @@ test('spool: false set, counter-rotation under firm, passes under light', () => 
   assert.equal(s.pins[0].lift, 3);
   setTension(s, TENSION.LIGHT);
   assert.equal(pushN(s, 2), 'click');
-  setTension(s, TENSION.FIRM);
   assert.equal(letGo(s), 'open');
 });
 
